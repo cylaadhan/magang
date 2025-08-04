@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Sidebar2 from "../../../../components/Sidebar2";
-import { FaTrash } from "react-icons/fa";
+import { Search, RefreshCw, Trash2, Copy, ChevronLeft, ChevronRight } from "lucide-react";
 
 // Interface untuk data form
 interface FormData {
@@ -55,6 +55,7 @@ export default function PenjualanOfflinePage() {
     panitia: "Panitia Soegeng",
   });
   const [salesData, setSalesData] = useState<SaleData[]>(DUMMY_SALES);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   
   // Pagination settings
   const itemsPerPage = 5;
@@ -110,7 +111,7 @@ export default function PenjualanOfflinePage() {
       email: "",
       jenisTicket: "",
       jumlahTicket: 1,
-      panitia: "Panitia Soegeng",
+      panitia: "Panitia Event",
     });
   };
   
@@ -118,11 +119,32 @@ export default function PenjualanOfflinePage() {
     setSalesData(salesData.filter(item => item.id !== id));
   };
 
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+    }, 500); // Animasi berputar selama 0.5 detik
+  };
+
+  // Fungsi untuk mendapatkan kelas warna berdasarkan tipe tiket
+  const getTipeClass = (tipe: string) => {
+    switch (tipe) {
+      case "Regular":
+        return "bg-green-100 text-green-800";
+      case "VIP":
+        return "bg-blue-100 text-blue-800";
+      case "VVIP":
+        return "bg-purple-100 text-purple-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
   return (
-    <div className="flex min-h-screen bg-gray-50 text-black">
+    <div className="flex min-h-screen bg-gray-50 font-sans">
       <Sidebar2 adminName="Admin Tiket" />
       <main className="flex-1 p-8">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">Penjualan Offline</h1>
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Penjualan Offline</h1>
         
         {/* Form dan Rincian */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -136,7 +158,7 @@ export default function PenjualanOfflinePage() {
                   name="nama"
                   value={formData.nama}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black font-medium"
                   required
                 />
               </div>
@@ -148,7 +170,7 @@ export default function PenjualanOfflinePage() {
                   name="noWa"
                   value={formData.noWa}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black font-medium"
                   required
                 />
               </div>
@@ -160,7 +182,7 @@ export default function PenjualanOfflinePage() {
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black font-medium"
                   required
                 />
               </div>
@@ -173,7 +195,7 @@ export default function PenjualanOfflinePage() {
                   value={formData.jumlahTicket}
                   onChange={handleInputChange}
                   min="1"
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black font-medium"
                   required
                 />
               </div>
@@ -184,7 +206,7 @@ export default function PenjualanOfflinePage() {
                   name="jenisTicket"
                   value={formData.jenisTicket}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black font-medium"
                   required
                 >
                   <option value="">-- Pilih Jenis Tiket --</option>
@@ -201,14 +223,14 @@ export default function PenjualanOfflinePage() {
                   name="panitia"
                   value={formData.panitia}
                   readOnly
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-gray-50"
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-gray-50 text-black font-medium"
                 />
               </div>
               
               <div className="md:col-span-2 flex justify-end mt-4">
                 <button 
                   type="submit" 
-                  className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+                  className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors font-medium"
                 >
                   Pesan Sekarang
                 </button>
@@ -247,23 +269,43 @@ export default function PenjualanOfflinePage() {
         </div>
         
         {/* Tabel Rekap Penjualan */}
-        <div className="bg-white rounded-xl shadow-sm p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">Rekap Data Penjualan Offline</h2>
+        <div className="bg-white rounded-xl shadow-md p-6">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">Rekap Data Penjualan Offline</h2>
+          
+          <div className="flex items-center gap-4 mb-4 justify-between">
+            {/* Search Bar */}
             <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type="text"
                 placeholder="Cari nama, email, atau no. WA"
-                className="pl-4 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64"
+                className="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64 text-black font-medium"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
+            
+            <div className="flex items-center gap-4">
+              {/* Tombol Refresh */}
+              <button
+                onClick={handleRefresh}
+                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition text-gray-900"
+              >
+                <RefreshCw className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+
+              {/* Total Tiket */}
+              <div className="px-4 py-2 text-gray-600 font-medium">
+                Total: {filteredData.length} tiket
+              </div>
+            </div>
           </div>
+          
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50">
+                <tr className="bg-gray-50 border-b border-gray-200">
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Pemesanan</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pemesan</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
@@ -284,7 +326,11 @@ export default function PenjualanOfflinePage() {
                         <div className="text-sm text-gray-500">{item.noWa}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.email}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.jenisTicket}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`text-xs font-medium px-2 py-1 rounded-full text-center w-fit ${getTipeClass(item.jenisTicket)}`}>
+                          {item.jenisTicket}
+                        </span>
+                      </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.jumlahTicket}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.totalHarga}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.dibayarkan}</td>
@@ -293,7 +339,7 @@ export default function PenjualanOfflinePage() {
                           onClick={() => handleDelete(item.id)}
                           className="text-red-600 hover:text-red-900"
                         >
-                          <FaTrash />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </td>
                     </tr>
@@ -319,15 +365,16 @@ export default function PenjualanOfflinePage() {
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
-                  className={`px-3 py-1 rounded ${currentPage === 1 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'}`}
+                  className={`px-3 py-1 rounded-full border border-gray-300 ${currentPage === 1 ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} font-semibold flex items-center`}
                 >
+                  <ChevronLeft className="h-4 w-4 mr-1" />
                   Prev
                 </button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                   <button
                     key={page}
                     onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-1 rounded ${currentPage === page ? 'bg-blue-500 text-white' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'}`}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center ${currentPage === page ? 'bg-blue-500 text-white' : 'text-gray-700 hover:bg-gray-200'}`}
                   >
                     {page}
                   </button>
@@ -335,9 +382,10 @@ export default function PenjualanOfflinePage() {
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
-                  className={`px-3 py-1 rounded ${currentPage === totalPages ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'}`}
+                  className={`px-3 py-1 rounded-full border border-gray-300 ${currentPage === totalPages ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} font-semibold flex items-center`}
                 >
                   Next
+                  <ChevronRight className="h-4 w-4 ml-1" />
                 </button>
               </div>
             </div>
@@ -345,5 +393,4 @@ export default function PenjualanOfflinePage() {
         </div>
       </main>
     </div>
-  );
-}
+  );}

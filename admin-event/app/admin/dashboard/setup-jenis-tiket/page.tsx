@@ -1,20 +1,40 @@
 "use client";
 import { useState } from "react";
-import { FaPlus, FaEdit, FaTrash, FaTimes } from "react-icons/fa";
+import { FaPlus, FaEdit, FaTrash, FaTimes, FaSave } from "react-icons/fa";
 import Sidebar from "../../../../components/Sidebar";
 
 const data = [
-  { no: 1, kode: "EB", nama: "Early Bird SOERATS 2025", harga: "53000", kuota: "100" },
-  { no: 2, kode: "P1", nama: "Presale 1 SOERATS 2025", harga: "63000", kuota: "200" },
+  { no: 1, kode: "EB", nama: "Early Bird", harga: "53000", kuota: "100" },
+  { no: 2, kode: "P1", nama: "Presale 1", harga: "63000", kuota: "200" },
 ];
 
 export default function Page() {
   const [showModal, setShowModal] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
   const [editData, setEditData] = useState<any>(null);
+  const [newTicket, setNewTicket] = useState({
+    kode: "",
+    nama: "",
+    harga: "",
+    kuota: ""
+  });
 
   const handleEdit = (row: any) => {
     setEditData(row);
     setShowModal(true);
+  };
+
+  const handleAddChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setNewTicket({
+      ...newTicket,
+      [id]: value
+    });
+  };
+
+  const handleAddTicket = () => {
+    // Logika untuk menambah tiket baru
+    setShowAddModal(false);
   };
 
   return (
@@ -23,7 +43,10 @@ export default function Page() {
       <main className="flex-1 p-8 bg-gray-50">
         <h1 className="text-2xl font-bold mb-6 text-gray-800">Setup Jenis Tiket & Harga</h1>
         <div className="bg-white rounded-xl shadow p-6">
-          <button className="mb-4 flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold px-4 py-2 rounded">
+          <button 
+            className="mb-4 flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold px-4 py-2 rounded shadow transition"
+            onClick={() => setShowAddModal(true)}
+          >
             <FaPlus />
             Tambah Setup Jenis Tiket & Harga
           </button>
@@ -63,9 +86,10 @@ export default function Page() {
             </table>
           </div>
         </div>
+        
         {/* Modal Edit Pop Up */}
         {showModal && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 bg-gray-600 bg-opacity-70 animate-fadeIn">
             <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-xl relative animate-fadeIn">
               <button
                 className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
@@ -94,16 +118,93 @@ export default function Page() {
                 <div className="col-span-2 flex justify-end gap-2 mt-4">
                   <button
                     type="button"
-                    className="bg-gray-400 hover:bg-gray-500 text-white font-semibold px-4 py-2 rounded"
+                    className="bg-gray-400 hover:bg-gray-500 text-white font-semibold px-4 py-2 rounded shadow transition"
                     onClick={() => setShowModal(false)}
                   >
                     Kembali
                   </button>
                   <button
                     type="button"
-                    className="bg-[#4B1E0E] hover:bg-[#2d1208] text-white font-semibold px-4 py-2 rounded"
+                    className="bg-[#4B1E0E] hover:bg-[#2d1208] text-white font-semibold px-4 py-2 rounded shadow transition flex items-center gap-2"
                   >
-                    Edit
+                    <FaSave /> Simpan
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+        
+        {/* Modal Tambah Pop Up */}
+        {showAddModal && (
+          <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 bg-gray-600 bg-opacity-70 animate-fadeIn">
+            <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-xl relative animate-fadeIn">
+              <button
+                className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
+                onClick={() => setShowAddModal(false)}
+                aria-label="Tutup"
+              >
+                <FaTimes />
+              </button>
+              <h2 className="text-xl font-bold mb-6 text-gray-800">Tambah Setup Jenis Tiket & Harga</h2>
+              <form className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold mb-1 text-gray-700">Kode Jenis Tiket</label>
+                  <input 
+                    type="text" 
+                    id="kode"
+                    className="w-full border rounded px-3 py-2 mb-2 text-gray-800 focus:border-blue-300 focus:outline-none placeholder-gray-400" 
+                    value={newTicket.kode} 
+                    onChange={handleAddChange}
+                    placeholder="Contoh: EB, P1, P2"
+                  />
+                  <label className="block font-semibold mb-1 text-gray-700">Harga</label>
+                  <div className="flex items-center">
+                    <span className="inline-block px-2 py-2 border border-r-0 rounded-l text-gray-500 bg-gray-100">Rp</span>
+                    <input 
+                      type="number" 
+                      id="harga"
+                      className="w-full border rounded-r px-3 py-2 text-gray-800 focus:border-blue-300 focus:outline-none placeholder-gray-400" 
+                      value={newTicket.harga} 
+                      onChange={handleAddChange}
+                      placeholder="Contoh: 50000"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1 text-gray-700">Nama Jenis Tiket</label>
+                  <input 
+                    type="text" 
+                    id="nama"
+                    className="w-full border rounded px-3 py-2 mb-2 text-gray-800 focus:border-blue-300 focus:outline-none placeholder-gray-400" 
+                    value={newTicket.nama} 
+                    onChange={handleAddChange}
+                    placeholder="Contoh: Early Bird SOERATS 2025"
+                  />
+                  <label className="block font-semibold mb-1 text-gray-700">Kuota Tiket</label>
+                  <input 
+                    type="number" 
+                    id="kuota"
+                    className="w-full border rounded px-3 py-2 text-gray-800 focus:border-blue-300 focus:outline-none placeholder-gray-400" 
+                    value={newTicket.kuota} 
+                    onChange={handleAddChange}
+                    placeholder="Contoh: 100"
+                  />
+                </div>
+                <div className="col-span-2 flex justify-end gap-2 mt-4">
+                  <button
+                    type="button"
+                    className="bg-gray-400 hover:bg-gray-500 text-white font-semibold px-4 py-2 rounded shadow transition"
+                    onClick={() => setShowAddModal(false)}
+                  >
+                    Kembali
+                  </button>
+                  <button
+                    type="button"
+                    className="bg-[#4B1E0E] hover:bg-[#2d1208] text-white font-semibold px-4 py-2 rounded shadow transition flex items-center gap-2"
+                    onClick={handleAddTicket}
+                  >
+                    <FaSave /> Tambah
                   </button>
                 </div>
               </form>
